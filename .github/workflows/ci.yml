@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Dependencias
+        run: pip install pytest
+      - name: Pruebas unitarias del parser BCRP
+        run: pytest -q tests
+      - name: Los notebooks están sincronizados con src/bcrp.py
+        run: |
+          python tools/build_notebooks.py
+          git diff --exit-code notebooks/ || (echo "::error::Regenera los notebooks con tools/build_notebooks.py" && exit 1)
